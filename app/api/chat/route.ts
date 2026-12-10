@@ -430,7 +430,7 @@ export async function POST(request: Request) {
 					prompt: `Latest completed answer:\n\n${answerText}`,
 					maxOutputTokens: 400,
 					temperature: 0.2,
-					toolChoice: { type: "tool", toolName: "finish_response" },
+					toolChoice: "auto",
 					stopWhen: hasToolCall("finish_response"),
 					tools: { finish_response: finishResponseTool },
 				});

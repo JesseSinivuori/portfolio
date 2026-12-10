@@ -75,8 +75,9 @@ export function Chat({ hasServerApiKey }: { hasServerApiKey: boolean }) {
 		deps: [messages],
 	});
 	const isStreaming = status === "streaming";
-	const canSend = status === "ready" && !!input.trim();
-	const canUseSuggestionChips = hasChatAccess && status === "ready";
+	const canStartMessage =
+		hasChatAccess && (status === "ready" || status === "error");
+	const canSend = canStartMessage && !!input.trim();
 
 	const submitMessage = useCallback(
 		async (data: z.infer<typeof InputSchema>) => {
@@ -144,8 +145,7 @@ export function Chat({ hasServerApiKey }: { hasServerApiKey: boolean }) {
 	};
 
 	const handleSuggestionClick = async (question: string) => {
-		if (!hasChatAccess) return;
-		if (status !== "ready") return;
+		if (!canStartMessage) return;
 
 		const result = InputSchema.safeParse({ text: question });
 		if (!result.success) return;
@@ -154,8 +154,7 @@ export function Chat({ hasServerApiKey }: { hasServerApiKey: boolean }) {
 	};
 
 	const handleTellMeMoreClick = async (projectId: string) => {
-		if (!hasChatAccess) return;
-		if (status !== "ready") return;
+		if (!canStartMessage) return;
 		if (!(projectId in CHAT_PROJECTS)) return;
 
 		const prompt = buildProjectTellMeMorePrompt(projectId as ChatProjectId);
@@ -231,7 +230,7 @@ export function Chat({ hasServerApiKey }: { hasServerApiKey: boolean }) {
 												<SuggestedQuestionsMessageBubble
 													key={`${message.id}-suggestions-${index}`}
 													part={chatPart}
-													disabled={!canUseSuggestionChips}
+													disabled={!canStartMessage}
 													onQuestionClick={(question) => {
 														void handleSuggestionClick(question);
 													}}
@@ -256,7 +255,7 @@ export function Chat({ hasServerApiKey }: { hasServerApiKey: boolean }) {
 							onKeyDown={(e) => {
 								if (e.key === "Enter" && !e.shiftKey) {
 									e.preventDefault();
-									if (hasChatAccess && canSend) {
+									if (canSend) {
 										void handleSend();
 									}
 								}

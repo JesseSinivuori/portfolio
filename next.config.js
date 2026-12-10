@@ -28,6 +28,7 @@ const securityHeaders = [
 	},
 ];
 const nextConfig = {
+	allowedDevOrigins: ["127.0.0.1"],
 	reactStrictMode: true,
 	turbopack: {
 		root: __dirname,
