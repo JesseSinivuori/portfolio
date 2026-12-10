@@ -9,7 +9,7 @@ jobs:
     strategy:
       matrix:
         node-version: [24]
-        pnpm-version: [8]
+        pnpm-version: [11.20.0]
     steps:
       - name: Checkout
         uses: actions/checkout@v3
@@ -32,7 +32,7 @@ jobs:
           key: ${{ runner.os }}-pnpm-${{ hashFiles('pnpm-lock.yaml') }}
 
       - name: Install Dependencies
-        run: pnpm install
+        run: pnpm install --frozen-lockfile
 
       - name: Typecheck
         run: pnpm run typecheck
@@ -55,7 +55,7 @@ jobs:
     strategy:
       matrix:
         node-version: [24]
-        pnpm-version: [8]
+        pnpm-version: [11.20.0]
     needs: build
     name: Playwright Tests
     timeout-minutes: 10
@@ -82,7 +82,7 @@ jobs:
           key: ${{ runner.os }}-pnpm-${{ hashFiles('pnpm-lock.yaml') }}
 
       - name: Install Dependencies
-        run: pnpm install
+        run: pnpm install --frozen-lockfile
 
       - name: Cache build folder
         uses: actions/cache@v3
